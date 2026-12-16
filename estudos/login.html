@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#050507">
+    <title>Entrar · Painel de Estudos</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="css/estudos.css">
+</head>
+<body>
+    <main class="login">
+        <form class="login-card" id="form" novalidate>
+            <div class="brand">mateus<span>.</span>dev / estudos</div>
+            <h1>Painel de Estudos</h1>
+            <p class="sub">Área privada. Entre com seu e-mail e senha.</p>
+            <div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div>
+            <div class="field"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div>
+            <button class="btn primary" id="go" type="submit">Entrar</button>
+            <p class="form-msg" id="msg" role="alert"></p>
+            <a class="back" href="../">← voltar ao portfólio</a>
+        </form>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="js/config.js"></script>
+    <script>
+    (async () => {
+        const form = document.getElementById('form'), msg = document.getElementById('msg'), go = document.getElementById('go');
+        const { data } = await db.auth.getSession();
+        if (data.session) { location.replace('./'); return; }
+        const traduz = (e) => {
+            const m = (e && e.message || '').toLowerCase();
+            if (m.includes('invalid login')) return 'E-mail ou senha incorretos.';
+            if (m.includes('rate') || e.status === 429) return 'Muitas tentativas. Espere um pouco e tente de novo.';
+            if (m.includes('fetch') || m.includes('network')) return 'Sem conexão com o servidor.';
+            return 'Não foi possível entrar. Tente de novo.';
+        };
+        form.addEventListener('submit', async (ev) => {
+            ev.preventDefault(); msg.textContent = '';
+            const email = form.email.value.trim(), password = form.senha.value;
+            if (!email || !password) { msg.textContent = 'Preencha e-mail e senha.'; return; }
+            go.disabled = true; go.textContent = 'Entrando…';
+            const { error } = await db.auth.signInWithPassword({ email, password });
+            if (error) { msg.textContent = traduz(error); go.disabled = false; go.textContent = 'Entrar'; form.senha.value = ''; form.senha.focus(); return; }
+            location.replace('./');
+        });
+    })();
+    </script>
+</body>
+</html>

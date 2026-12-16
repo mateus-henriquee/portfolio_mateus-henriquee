@@ -29,15 +29,7 @@
     const vazio = (icone, titulo, texto) => `<div class="empty"><i class="fa-solid ${icone}"></i><h3>${esc(titulo)}</h3><p>${esc(texto)}</p></div>`;
 
     const views = {
-        visao: {
-            render: async () => {
-                const stats = ['Horas totais', 'Média por dia', 'Sequência', 'Cursos concluídos', 'Projetos']
-                    .map(t => `<div class="card stat"><small>${t}</small><strong class="dim">—</strong></div>`).join('');
-                return head('01 — Painel', 'Visão geral', 'Horas, ritmo e previsão de término.')
-                    + `<div class="grid" style="margin-bottom:20px">${stats}</div>`
-                    + vazio('fa-seedling', 'Indicadores na Fase 4', 'Os gráficos e a previsão de término entram na Fase 4. Comece a estudar em Cursos.');
-            }
-        },
+        visao: Visao,
         cursos: Cursos,
         certificados: Certificados,
         metas: Metas,

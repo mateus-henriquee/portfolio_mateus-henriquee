@@ -40,7 +40,7 @@
         },
         cursos: Cursos,
         certificados: Certificados,
-        metas: { render: async () => head('04 — Planejamento', 'Metas', 'Metas, checklist e previsão por horas semanais.') + vazio('fa-bullseye', 'Metas entram na Fase 3', 'Crie metas com checklist e veja a data prevista de término.') },
+        metas: Metas,
         registros: Registros,
         config: {
             render: async () => {

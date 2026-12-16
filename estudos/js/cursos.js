@@ -74,6 +74,7 @@ const Cursos = (() => {
                 if (projs.length) UI.ok(await db.from('projetos').insert(projs));
                 const primeira = S.sessoes.filter(x => x.curso_id === c.id).map(x => x.inicio).sort()[0];
                 UI.ok(await db.from('cursos').update({ status: 'concluido', fim: hojeISO(), inicio: c.inicio || (primeira ? primeira.slice(0, 10) : hojeISO()) }).eq('id', c.id));
+                UI.ok(await db.from('itens_meta').update({ concluido: true, concluido_em: new Date().toISOString() }).eq('curso_id', c.id).eq('concluido', false));
             }
         });
         if (!ok) return false;

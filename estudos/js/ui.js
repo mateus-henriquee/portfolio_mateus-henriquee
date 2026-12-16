@@ -108,8 +108,8 @@ const UI = (() => {
 // STORE: carrega tudo de uma vez (é pouco dado) e calcula horas
 // ==========================================
 const Store = (() => {
-    const s = { uid: null, certs: [], cursos: [], sessoes: [], avals: [], projetos: [], certificados: [] };
-    const TAB = { certs: 'certificacoes', cursos: 'cursos', sessoes: 'sessoes', avals: 'avaliacoes', projetos: 'projetos', certificados: 'certificados' };
+    const s = { uid: null, certs: [], cursos: [], sessoes: [], avals: [], projetos: [], certificados: [], metas: [], itens: [] };
+    const TAB = { certs: 'certificacoes', cursos: 'cursos', sessoes: 'sessoes', avals: 'avaliacoes', projetos: 'projetos', certificados: 'certificados', metas: 'metas', itens: 'itens_meta' };
 
     async function load() {
         const keys = Object.keys(TAB);
@@ -118,6 +118,8 @@ const Store = (() => {
             if (k === 'certs' || k === 'cursos') q = q.order('ordem', { ascending: true });
             if (k === 'sessoes') q = q.order('inicio', { ascending: false });
             if (k === 'avals' || k === 'projetos' || k === 'certificados') q = q.order('criado_em', { ascending: false });
+            if (k === 'metas') q = q.order('data_alvo', { ascending: true });
+            if (k === 'itens') q = q.order('ordem', { ascending: true });
             return q;
         }));
         keys.forEach((k, i) => { s[k] = UI.ok(res[i]) || []; });

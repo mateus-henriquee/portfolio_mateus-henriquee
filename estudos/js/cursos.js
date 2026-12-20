@@ -33,6 +33,73 @@ const Cursos = (() => {
 
     async function pausar() { await fecharAberta(); }
 
+    // ---------- ajustar cronômetro: corrige o início da sessão aberta ou encerra num horário passado ----------
+    async function ajustar() {
+        const ab = Store.aberta();
+        if (!ab) { UI.toast('Nenhum cronômetro rodando.', 'err'); return false; }
+        const c = Store.curso(ab.curso_id);
+        // a sessão não pode começar antes do fim da sessão anterior (evita horas contadas duas vezes)
+        const anterior = S.sessoes.filter(x => x.fim && x.id !== ab.id && x.fim <= ab.inicio).map(x => x.fim).sort().pop() || null;
+        const ATALHOS = [15, 30, 45, 60, 90, 120];
+        const ok = await UI.modal({
+            titulo: 'Ajustar cronômetro', ok: 'Salvar ajuste', largura: 560,
+            html: `<p class="hint"><b>${esc(c ? c.nome : 'Sessão')}</b><br>Rodando desde ${UI.fmtDataHora(ab.inicio)} · contado agora: <b class="mono" data-agora></b></p>
+                <fieldset class="modo" role="radiogroup" aria-label="O que aconteceu?">
+                    <label><input type="radio" name="modo" value="inicio" checked><span><b>Ainda estou estudando</b><small>Corrigir o horário em que comecei</small></span></label>
+                    <label><input type="radio" name="modo" value="fim"><span><b>Esqueci de parar</b><small>Informar quando parei de estudar</small></span></label>
+                </fieldset>
+                ${UI.campo('a_ini', 'Comecei às', { tipo: 'datetime-local', valor: UI.toLocalInput(ab.inicio), obrig: true })}
+                <div class="atalhos" data-at><span class="mono dim">Comecei há:</span>${ATALHOS.map(m => `<button type="button" class="chip-btn" data-min="${m}">${m < 60 ? m + ' min' : (m / 60).toString().replace('.', ',') + ' h'}</button>`).join('')}</div>
+                <div data-fim-box hidden>${UI.campo('a_fim', 'Parei às', { tipo: 'datetime-local', valor: UI.toLocalInput(new Date().toISOString()) })}</div>
+                <div class="ajuste-prev"><span class="mono dim">Esta sessão vai contar</span><b class="mono" data-prev>—</b></div>
+                ${anterior ? `<p class="hint mono">A sessão anterior terminou em ${UI.fmtDataHora(anterior)}.</p>` : ''}`,
+            aoAbrir: (form) => {
+                const agora = form.querySelector('[data-agora]'), prev = form.querySelector('[data-prev]'), fimBox = form.querySelector('[data-fim-box]');
+                const modo = () => form.querySelector('[name=modo]:checked').value;
+                const calc = () => {
+                    agora.textContent = UI.fmtClock(Date.now() - new Date(ab.inicio));
+                    const ini = form.a_ini.value ? new Date(form.a_ini.value) : null;
+                    const fim = modo() === 'fim' && form.a_fim.value ? new Date(form.a_fim.value) : new Date();
+                    prev.textContent = ini && fim > ini ? UI.fmtClock(fim - ini) + (modo() === 'inicio' ? ' e seguindo' : ' e encerrar') : '—';
+                };
+                form.addEventListener('change', (e) => { if (e.target.name === 'modo') fimBox.hidden = modo() !== 'fim'; calc(); });
+                form.addEventListener('input', calc);
+                form.querySelector('[data-at]').addEventListener('click', (e) => {
+                    const b = e.target.closest('[data-min]');
+                    if (!b) return;
+                    // em "esqueci de parar", o atalho conta a partir do horário em que parei
+                    const base = modo() === 'fim' && form.a_fim.value ? new Date(form.a_fim.value) : new Date();
+                    form.a_ini.value = UI.toLocalInput(new Date(base - b.dataset.min * 60000).toISOString());
+                    calc();
+                });
+                calc();
+                const t = setInterval(() => { if (!form.isConnected) return clearInterval(t); calc(); }, 1000);
+            },
+            aoEnviar: async (form) => {
+                const agora = new Date();
+                const ini = form.a_ini.value ? new Date(form.a_ini.value) : null;
+                const encerrar = form.querySelector('[name=modo]:checked').value === 'fim';
+                const fim = encerrar ? (form.a_fim.value ? new Date(form.a_fim.value) : null) : null;
+                if (!ini || isNaN(ini)) throw new Error('Informe quando você começou.');
+                if (ini > agora) throw new Error('O início não pode estar no futuro.');
+                if (anterior && ini < new Date(anterior)) throw new Error(`O início não pode ser antes do fim da sessão anterior (${UI.fmtDataHora(anterior)}).`);
+                if (encerrar) {
+                    if (!fim || isNaN(fim)) throw new Error('Informe quando você parou.');
+                    if (fim > agora) throw new Error('O horário em que parou não pode estar no futuro.');
+                    if (fim <= ini) throw new Error('O fim precisa ser depois do início.');
+                    if (fim - ini > 16 * 3600000) throw new Error('Mais de 16 horas seguidas? Confira as datas.');
+                }
+                UI.ok(await db.from('sessoes').update({ inicio: ini.toISOString(), ...(encerrar ? { fim: fim.toISOString() } : {}) }).eq('id', ab.id));
+                if (encerrar && c && c.status === 'em_andamento') UI.ok(await db.from('cursos').update({ status: 'pausado' }).eq('id', c.id));
+                // se o ajuste começa antes da data de início do curso, recua a data de início
+                if (c && c.inicio && UI.toLocalInput(ini.toISOString()).slice(0, 10) < c.inicio) UI.ok(await db.from('cursos').update({ inicio: UI.toLocalInput(ini.toISOString()).slice(0, 10) }).eq('id', c.id));
+                UI.toast(encerrar ? `Sessão encerrada: ${UI.fmtH(UI.horas(fim - ini))}.` : 'Cronômetro ajustado.');
+            }
+        });
+        if (ok) await Store.load();
+        return !!ok;
+    }
+
     // ---------- concluir curso ----------
     async function concluir(cursoId) {
         const c = Store.curso(cursoId), ce = Store.cert(c.certificacao_id);
@@ -192,7 +259,7 @@ const Cursos = (() => {
         const dias = c.inicio && c.fim ? ` · ${UI.diasEntre(c.inicio, c.fim)} dias` : '';
         const botoes = c.status === 'concluido'
             ? `<button class="btn sm" data-act="reabrir">Reabrir</button>`
-            : (rodando ? `<button class="btn sm warn" data-act="pausar"><i class="fa-solid fa-pause"></i> Pausar</button>`
+            : (rodando ? `<button class="btn sm warn" data-act="pausar"><i class="fa-solid fa-pause"></i> Pausar</button><button class="btn sm" data-act="ajustar" title="Ajustar cronômetro"><i class="fa-solid fa-clock"></i> Ajustar</button>`
                 : `<button class="btn sm primary" data-act="iniciar"><i class="fa-solid fa-play"></i> ${c.status === 'nao_iniciado' ? 'Iniciar' : 'Retomar'}</button>`)
               + `<button class="btn sm" data-act="concluir"><i class="fa-solid fa-check"></i> Concluir</button>`;
         return `<li class="curso ${rodando ? 'rodando' : ''} st-${c.status}" data-curso="${c.id}">
@@ -253,6 +320,7 @@ const Cursos = (() => {
                 switch (b.dataset.act) {
                     case 'iniciar': await iniciar(id); break;
                     case 'pausar': await pausar(); UI.toast('Sessão pausada.'); break;
+                    case 'ajustar': mudou = await ajustar(); break;
                     case 'concluir': mudou = await concluir(id); break;
                     case 'reabrir': mudou = await reabrir(id); break;
                     case 'sessoes': mudou = await sessoes(id); break;
@@ -264,5 +332,5 @@ const Cursos = (() => {
         });
     }
 
-    return { render, bind, pausar, iniciar };
+    return { render, bind, pausar, iniciar, ajustar };
 })();

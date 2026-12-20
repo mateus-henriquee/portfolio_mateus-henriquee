@@ -88,9 +88,24 @@
     }
     setInterval(() => {
         const ab = Store.aberta();
-        if (ab) liveClock.textContent = UI.fmtClock(Date.now() - new Date(ab.inicio));
+        if (ab) {
+            const ms = Date.now() - new Date(ab.inicio);
+            liveClock.textContent = UI.fmtClock(ms);
+            // rodando há mais de 3 h: provavelmente esqueceu de parar
+            const forgot = document.getElementById('live-forgot');
+            const longo = ms > 3 * 3600000;
+            forgot.hidden = !longo;
+            if (longo) forgot.querySelector('span').textContent = `Rodando há ${UI.fmtH(UI.horas(ms))}. Esqueceu? Ajustar`;
+            live.classList.toggle('alerta-longo', longo);
+        }
         document.querySelectorAll('[data-live]').forEach(el => { el.textContent = UI.fmtClock(Date.now() - new Date(el.dataset.live)); });
     }, 1000);
+    const abrirAjuste = async () => {
+        try { if (await Cursos.ajustar()) await rerender(); }
+        catch (err) { UI.toast(err.message, 'err'); }
+    };
+    document.getElementById('live-adjust').addEventListener('click', abrirAjuste);
+    document.getElementById('live-forgot').addEventListener('click', abrirAjuste);
     document.getElementById('live-pause').addEventListener('click', async (e) => {
         const b = e.currentTarget;
         b.disabled = true;

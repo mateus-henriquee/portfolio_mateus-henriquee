@@ -230,7 +230,7 @@ function ligarDrop(form) {
 }
 
 // grava um certificado (arquivo e/ou link) ligado a curso ou certificação
-async function salvarCertificado(form, { certificacao_id = null, curso_id = null, titulo, emitido_em }) {
+async function salvarCertificado(form, { certificacao_id = null, curso_id = null, titulo, emitido_em, publico = true }) {
     const file = form.arquivo?.files?.[0];
     const link = (form.link_credencial?.value || '').trim();
     if (link && !UI.safeUrl(link)) throw new Error('O link da credencial precisa começar com http(s)://');
@@ -238,6 +238,6 @@ async function salvarCertificado(form, { certificacao_id = null, curso_id = null
     if (file) Arquivos.validar(file);
     const arq = file ? await Arquivos.enviar(file) : {};
     try {
-        return UI.ok(await db.from('certificados').insert({ certificacao_id, curso_id, titulo, link_credencial: link || null, ...(emitido_em ? { emitido_em } : {}), ...arq }).select().single());
+        return UI.ok(await db.from('certificados').insert({ certificacao_id, curso_id, titulo, publico, link_credencial: link || null, ...(emitido_em ? { emitido_em } : {}), ...arq }).select().single());
     } catch (e) { if (arq.arquivo_path) await Arquivos.remover(arq.arquivo_path).catch(() => {}); throw e; }
 }

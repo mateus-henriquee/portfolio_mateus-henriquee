@@ -493,3 +493,10 @@ a.curso-nome:hover { color: var(--accent-2); }
 .live-row { flex-wrap: wrap; }
 .live-btns { width: 100%; }
 .live-btns .btn { flex: 1; }
+
+/* certificado: mostrar no portfólio */
+.chk-line { display: flex; align-items: flex-start; gap: 12px; margin-top: 6px; padding: 12px 14px; border: 1px solid var(--line, rgba(255,255,255,.09)); border-radius: 12px; cursor: pointer; }
+.chk-line input { margin-top: 3px; width: 18px; height: 18px; accent-color: #a855f7; flex: none; }
+.chk-line b { display: block; font-size: 14px; font-weight: 600; }
+.chk-line small { display: block; font-size: 12.5px; color: var(--muted, #8b8b98); }
+.cfc .oculto { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(240,180,41,.4); color: #f5cf6b; font-size: 11px; }

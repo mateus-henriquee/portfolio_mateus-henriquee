@@ -33,6 +33,7 @@ const Certificados = (() => {
             <div class="cfc-body">
                 <small class="mono">${ce?.logo ? `<img src="${esc(ce.logo)}" alt="">` : ''}${esc(ce?.nome || '')}</small>
                 <h3>${esc(x.titulo)}</h3>
+                ${x.publico === false ? '<span class="oculto"><i class="fa-solid fa-eye-slash"></i> Fora do portfólio</span>' : ''}
                 <p class="mono dim">${esc(rotulo(x).startsWith('Curso') ? 'Curso' : 'Certificação completa')} · ${UI.fmtData(x.emitido_em)}</p>
                 <div class="cfc-acts">
                     ${x.arquivo_path ? `<button type="button" class="btn sm" data-ver><i class="fa-solid fa-eye"></i> Ver</button><button type="button" class="btn sm" data-baixar><i class="fa-solid fa-download"></i> Baixar</button>` : ''}
@@ -146,7 +147,8 @@ const Certificados = (() => {
                 ${UI.campo('titulo', 'Título', { valor: x?.titulo || '', obrig: true })}
                 ${UI.campo('emitido_em', 'Emitido em', { tipo: 'date', valor: x?.emitido_em || UI.hojeISO() })}
                 ${x?.arquivo_path ? `<p class="hint">Arquivo atual: ${esc(x.arquivo_nome || 'certificado')}. Envie outro só se quiser trocar.</p>` : ''}
-                ${camposCertificado(x?.link_credencial || '')}`,
+                ${camposCertificado(x?.link_credencial || '')}
+                <label class="chk-line"><input type="checkbox" name="publico" ${x?.publico === false ? '' : 'checked'}><span><b>Mostrar no portfólio</b><small>Aparece no carrossel de certificados da página inicial.</small></span></label>`,
             aoAbrir: (form) => {
                 const fill = () => {
                     const cs = form.ce.value ? Store.cursosDe(form.ce.value) : [];
@@ -168,12 +170,12 @@ const Certificados = (() => {
                 const file = form.arquivo.files[0];
                 if (!x) {
                     if (!file && !link) throw new Error('Anexe um arquivo ou informe o link da credencial.');
-                    await salvarCertificado(form, { ...vinc, titulo, emitido_em: form.emitido_em.value || null });
+                    await salvarCertificado(form, { ...vinc, titulo, emitido_em: form.emitido_em.value || null, publico: form.publico.checked });
                     return;
                 }
                 if (!file && !link && !x.arquivo_path) throw new Error('Anexe um arquivo ou informe o link da credencial.');
                 const arq = file ? await Arquivos.enviar(file) : {};
-                UI.ok(await db.from('certificados').update({ ...vinc, titulo, emitido_em: form.emitido_em.value || UI.hojeISO(), link_credencial: link || null, ...arq }).eq('id', x.id));
+                UI.ok(await db.from('certificados').update({ ...vinc, titulo, publico: form.publico.checked, emitido_em: form.emitido_em.value || UI.hojeISO(), link_credencial: link || null, ...arq }).eq('id', x.id));
                 if (file && x.arquivo_path) await Arquivos.remover(x.arquivo_path).catch(() => {});
             }
         });

@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="css/cta.css">
     <link rel="stylesheet" href="css/experience.css">
     <link rel="stylesheet" href="css/lightbox.css">
+    <link rel="stylesheet" href="css/studying.css">
     <link rel="stylesheet" href="css/education.css">
     <link rel="stylesheet" href="css/resume.css">
     <link rel="stylesheet" href="css/contact.css">
@@ -69,6 +70,7 @@
                 <a href="#servicos">Serviços</a>
                 <a href="#dashboards">Dashboards</a>
                 <a href="#experiencia">Experiência</a>
+                <a href="#estudando">Estudando</a>
                 <a href="#formacoes">Formação</a>
                 <a href="#cursos">Cursos</a>
                 <a href="#curriculo">Currículo</a>
@@ -351,10 +353,63 @@
         </div>
     </section>
 
+    <!-- ESTUDANDO AGORA: dados ao vivo do Painel de Estudos (js/studying.js lê a função pública vitrine_estudos do Supabase) -->
+    <section id="estudando" class="section band studying st-loading" aria-labelledby="st-title">
+        <div class="container">
+            <div class="head-row">
+                <div class="head" data-r3d="flip"><span class="eyebrow">08 — Estudando agora</span><h2 class="title" id="st-title">O que estou estudando agora</h2></div>
+                <div class="st-live" id="st-live" role="status" aria-live="polite"></div>
+            </div>
+            <p class="st-lead">Meu plano de estudos em tempo real: cada sessão cronometrada, curso concluído e certificado conquistado aparece aqui automaticamente.</p>
+
+            <div class="st-top">
+                <article class="st-now" id="st-now" data-r3d="up">
+                    <div class="st-skel"><i></i><i></i><i></i><i></i></div>
+                </article>
+                <div class="st-stats" id="st-stats" data-r3d="up" data-delay="1">
+                    <div class="st-stat st-skel-box"></div><div class="st-stat st-skel-box"></div><div class="st-stat st-skel-box"></div><div class="st-stat st-skel-box"></div>
+                </div>
+            </div>
+            <p class="st-error-msg"><i class="fa-solid fa-plug-circle-xmark"></i> Não consegui carregar meus estudos agora. Tente de novo em instantes.</p>
+
+            <h3 class="st-sub" data-r3d="up"><i class="fa-solid fa-route"></i> Trilhas de certificação</h3>
+            <div class="st-tracks" id="st-tracks"></div>
+
+            <h3 class="st-sub" data-r3d="up"><i class="fa-solid fa-flag-checkered"></i> Metas</h3>
+            <div class="st-goals" id="st-goals"></div>
+
+            <div class="st-cert-wrap" id="st-cert-wrap" hidden>
+                <div class="st-cert-head">
+                    <h3 class="st-sub"><i class="fa-solid fa-award"></i> Certificados conquistados</h3>
+                    <div class="dash-ctrl">
+                        <button type="button" class="dash-nav" id="st-cert-prev" aria-label="Certificado anterior"><i class="fa-solid fa-arrow-left"></i></button>
+                        <button type="button" class="dash-nav" id="st-cert-next" aria-label="Próximo certificado"><i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+                <div class="st-cert-viewport" id="st-cert-viewport" tabindex="0" aria-label="Carrossel de certificados">
+                    <div class="st-cert-track" id="st-cert-track"></div>
+                </div>
+            </div>
+            <p class="st-stamp" id="st-stamp"></p>
+        </div>
+    </section>
+
+    <div class="st-viewer" id="st-viewer" hidden>
+        <div class="st-viewer-box" role="dialog" aria-modal="true" aria-labelledby="st-viewer-title">
+            <div class="st-viewer-head">
+                <div><strong id="st-viewer-title" data-title></strong><small data-sub></small></div>
+                <a data-cred class="dash-btn primary" target="_blank" rel="noopener" hidden><i class="fa-solid fa-shield-halved"></i> Verificar</a>
+                <a data-open class="dash-btn" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir</a>
+                <button type="button" data-close aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="st-viewer-pages" data-pages></div>
+        </div>
+    </div>
+
     <!-- FORMAÇÃO: cards empilham em 3D -->
     <section id="formacoes" class="section band">
         <div class="container">
-            <div class="head" data-r3d="flip"><span class="eyebrow">08 — Formação</span><h2 class="title">Formação</h2></div>
+            <div class="head" data-r3d="flip"><span class="eyebrow">09 — Formação</span><h2 class="title">Formação</h2></div>
 
             <div class="edu-stack" id="edu-stack">
                 <article class="edu-card">
@@ -389,7 +444,7 @@
     <!-- CURSOS -->
     <section id="cursos" class="section">
         <div class="container">
-            <div class="head" data-r3d="flip"><span class="eyebrow">09 — Cursos</span><h2 class="title">Cursos realizados</h2></div>
+            <div class="head" data-r3d="flip"><span class="eyebrow">10 — Cursos</span><h2 class="title">Cursos realizados</h2></div>
             <div id="alura-container" class="grid"></div>
             <div class="more-row">
                 <button type="button" id="cursos-load-more" class="btn" hidden>Ver mais cursos</button>
@@ -402,7 +457,7 @@
     <section id="curriculo" class="section band">
         <div class="container">
             <div class="head-row">
-                <div class="head" data-r3d="flip"><span class="eyebrow">10 — Currículo</span><h2 class="title">Currículo</h2></div>
+                <div class="head" data-r3d="flip"><span class="eyebrow">11 — Currículo</span><h2 class="title">Currículo</h2></div>
                 <div class="resume-actions">
                     <a id="resume-download" class="btn btn-primary" href="#" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> Baixar CV</a>
                     <a class="btn" href="https://www.linkedin.com/in/devmateus-henriquee" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin-in"></i> Conectar no LinkedIn</a>
@@ -435,7 +490,7 @@
     <!-- CONTATO -->
     <section id="contato" class="section">
         <div class="container">
-            <div class="head" data-r3d="flip"><span class="eyebrow">11 — Contato</span><h2 class="title">Vamos conversar?</h2></div>
+            <div class="head" data-r3d="flip"><span class="eyebrow">12 — Contato</span><h2 class="title">Vamos conversar?</h2></div>
             <div class="contact-grid">
                 <div class="contact-info" data-r3d="left">
                     <p>Procuro uma oportunidade de estágio em Dados. Me chame por qualquer canal.</p>
@@ -530,6 +585,7 @@
     <script src="js/dashboards.js"></script>
     <script src="js/pitch.js"></script>
     <script src="js/experience.js"></script>
+    <script src="js/studying.js"></script>
     <script src="js/courses.js"></script>
     <script src="js/contact.js"></script>
     <script src="js/main.js"></script>
